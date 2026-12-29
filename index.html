@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#e8f0fe">
+  <title>おしろの あそびば</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+</head>
+<body>
+  <!-- おしろマップ（ホーム） -->
+  <section id="screen-home" class="screen">
+    <h1 class="app-title">🏰 おしろの あそびば</h1>
+    <div id="rooms" class="rooms"></div>
+    <button id="btn-stickers" class="sticker-btn">🌟 シールずかん <span id="sticker-count"></span></button>
+    <button id="btn-sound" class="sound-btn" aria-label="おとのオンオフ">🔊</button>
+  </section>
+
+  <!-- レベルせんたく -->
+  <section id="screen-levels" class="screen" hidden>
+    <button class="back-btn" data-back aria-label="もどる">← もどる</button>
+    <h2 id="levels-title" class="room-title"></h2>
+    <button id="btn-howto" class="howto-btn">📖 あそびかた</button>
+    <div id="levels" class="levels"></div>
+  </section>
+
+  <!-- あそびかた（ゲームごとの案内。レベルせんたくから開く） -->
+  <section id="screen-howto" class="screen" hidden>
+    <button id="btn-howto-back" class="back-btn" aria-label="もどる">← もどる</button>
+    <h2 id="howto-title" class="room-title"></h2>
+    <ol id="howto-list" class="howto-list"></ol>
+    <div class="howto-actions">
+      <button id="btn-howto-read" class="big-btn">🔊 よんでもらう</button>
+    </div>
+    <!-- こえ えらび（おとな向け）。端末に日本語の声が2つ以上あるときだけ core.js が出す -->
+    <button id="btn-voice" class="howto-btn voice-btn" hidden>🗣 こえを かえる <span id="voice-name" class="voice-name"></span></button>
+    <p id="voice-note" class="voice-note" hidden>おとなの方へ：声は端末に入っているものを使います。iPhone・iPad は「設定 → アクセシビリティ → 読み上げコンテンツ → 声 → 日本語」で「拡張」や「プレミアム」の声を追加すると、より自然な声を選べます。</p>
+  </section>
+
+  <!-- ゲーム画面（各ゲームがここに描画する） -->
+  <section id="screen-game" class="screen" hidden>
+    <button class="back-btn" data-back aria-label="やめる">← やめる</button>
+    <div id="game-progress" class="game-progress"></div>
+    <div id="game-root"></div>
+    <!-- キーボードの案内（PCで、キー操作のあるゲームのときだけ core.js が出す） -->
+    <p id="key-hint" class="key-hint" hidden></p>
+  </section>
+
+  <!-- ごほうび画面 -->
+  <section id="screen-reward" class="screen" hidden>
+    <div class="reward-body">
+      <div id="reward-sticker" class="reward-sticker"></div>
+      <h2>シールを もらったよ！</h2>
+      <button id="btn-reward-home" class="big-btn">🏰 おしろに もどる</button>
+    </div>
+  </section>
+
+  <!-- シールずかん -->
+  <section id="screen-stickers" class="screen" hidden>
+    <button class="back-btn" data-back aria-label="もどる">← もどる</button>
+    <h2 class="room-title">🌟 シールずかん</h2>
+    <div id="sticker-grid" class="sticker-grid"></div>
+  </section>
+
+  <div id="confetti-layer"></div>
+
+  <script src="logic.js"></script>
+  <script src="core.js"></script>
+  <!-- games_action.js は games.js より先（games.js の末尾がホームを描くので、全ゲーム登録後である必要がある） -->
+  <script src="games_action.js"></script>
+  <script src="games.js"></script>
+</body>
+</html>

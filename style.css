@@ -1,0 +1,349 @@
+/* おしろの あそびば — 3歳向け: 大タップターゲット・パステル・丸ゴシック */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* iOS Safariはappearance未リセットだとボタンの背景・角丸指定を無視して白いネイティブ描画にする */
+button { -webkit-appearance: none; appearance: none; }
+
+body {
+  margin: 0;
+  background: linear-gradient(#dcecfb, #fdf3f8 60%, #e8f8e8);
+  font-family: "Hiragino Maru Gothic ProN", "BIZ UDGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+  color: #5a4a6a;
+  min-height: 100vh;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation; /* ダブルタップズーム抑止 */
+  overflow-x: hidden;
+  /* 分かち書きの空白でだけ折り返す（「シューティ／ング」のように ことばの途中で切らない）。
+     空白のない長い文字列は overflow-wrap で折り返してはみ出しを防ぐ */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.screen { max-width: 640px; margin: 0 auto; padding: 16px 14px calc(24px + env(safe-area-inset-bottom)); min-height: 100vh; position: relative; }
+/* 画面遷移はhidden属性で制御している。将来.screenにdisplay指定を足しても壊れないよう防御 */
+.screen[hidden] { display: none !important; }
+/* hidden属性で出し入れする部品（あそびかたボタン・たて・予告）が、display指定で出っぱなしにならないように */
+[hidden] { display: none !important; }
+
+.app-title { text-align: center; font-size: 24px; color: #7a5aa0; margin: 12px 0 20px; padding: 0 56px; text-shadow: 0 2px 0 #fff; } /* 右paddingは音ボタンとの重なり回避 */
+
+/* おしろマップの部屋ボタン */
+.rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.room-btn {
+  min-height: 130px; border: none; border-radius: 22px; cursor: pointer;
+  font-family: inherit; font-size: 16px; font-weight: bold; color: #6a5a7a;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.12);
+}
+.room-btn .room-icon { font-size: 44px; }
+.room-btn .room-stars { font-size: 13px; letter-spacing: 2px; }
+.room-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.12); }
+.room-memory { background: #ffe0ec; }
+.room-find   { background: #e0f4e6; }
+.room-sort   { background: #e0ecff; }
+.room-cake   { background: #fff3d6; }
+.room-shoot    { background: #e6e0ff; }
+.room-sugoroku { background: #ffe9d6; }
+.room-drop     { background: #d9f3f5; }
+.room-fight    { background: #ffdede; }
+
+.sticker-btn {
+  display: block; width: 100%; margin-top: 16px; padding: 16px;
+  border: none; border-radius: 999px; background: #fff; color: #b08326;
+  font-family: inherit; font-size: 17px; font-weight: bold; cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0,0,0,.1);
+}
+.sound-btn {
+  position: absolute; top: 14px; right: 14px; width: 52px; height: 52px;
+  border: none; border-radius: 50%; background: #fff; font-size: 22px; cursor: pointer;
+  box-shadow: 0 2px 0 rgba(0,0,0,.1);
+}
+
+.back-btn {
+  border: none; border-radius: 999px; background: #fff; color: #8a7a9a;
+  font-family: inherit; font-size: 15px; font-weight: bold; padding: 12px 20px;
+  cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,.1); margin-bottom: 10px;
+}
+.room-title { text-align: center; font-size: 22px; margin: 8px 0 18px; }
+
+/* レベルせんたく */
+.levels { display: grid; gap: 14px; }
+.level-btn {
+  min-height: 76px; border: none; border-radius: 18px; background: #fff;
+  font-family: inherit; font-size: 18px; font-weight: bold; color: #6a5a7a;
+  cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.1);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+}
+.level-btn:disabled { opacity: .45; }
+.level-btn .lv-star { font-size: 22px; }
+
+/* ゲーム共通 */
+.game-progress { text-align: center; font-size: 20px; letter-spacing: 6px; margin-bottom: 8px; min-height: 26px; }
+#game-root { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.prompt { font-size: 20px; font-weight: bold; text-align: center; margin: 4px 0 10px; min-height: 28px; }
+
+/* えあわせカード */
+.mem-grid { display: grid; gap: 12px; justify-content: center; }
+.mem-card {
+  width: 88px; height: 108px; border: none; border-radius: 14px; cursor: pointer;
+  font-size: 46px; box-shadow: 0 3px 0 rgba(0,0,0,.15);
+  /* 絵柄の隠し/表示はJS側のtextContent切替で行う(color:transparentはiOSの絵文字に効かないため廃止) */
+  background: linear-gradient(135deg, #c9a0e8, #9a7ac8); color: rgba(255,255,255,.9);
+  transition: transform .18s;
+}
+.mem-card.open { background: #fff; color: inherit; transform: scale(1.04); }
+.mem-card.done { background: #fff; color: inherit; opacity: .55; }
+
+/* 選択肢ボタン(おなじのど〜れ？/おかたづけのもの) */
+.choice-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.choice-btn {
+  width: 96px; height: 96px; border: none; border-radius: 18px; background: #fff;
+  font-size: 48px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.15);
+}
+.choice-btn.selected { outline: 5px solid #f5c542; }
+.choice-btn.glow, .sort-room.glow { animation: glow 1s infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 22px 6px #ffd75e; } }
+.target-box {
+  width: 110px; height: 110px; border-radius: 18px; background: #fff;
+  border: 5px solid #f5c542; font-size: 56px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* おかたづけの部屋 */
+.sort-rooms { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.sort-room {
+  min-width: 120px; min-height: 96px; border: none; border-radius: 16px 16px 6px 6px;
+  font-family: inherit; font-size: 15px; font-weight: bold; color: #6a5a7a;
+  cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.12); padding: 8px;
+}
+.sort-room .got { font-size: 20px; min-height: 26px; display: block; }
+
+/* ケーキやさん */
+.cake-stage { text-align: center; }
+.cake-plate { font-size: 84px; }
+.cake-topping { font-size: 34px; letter-spacing: 4px; min-height: 44px; }
+.cake-actions { display: flex; gap: 16px; justify-content: center; margin-top: 10px; }
+.cake-add {
+  width: 96px; height: 96px; border: none; border-radius: 50%; background: #ffd6e0;
+  font-size: 44px; cursor: pointer; box-shadow: 0 4px 0 #e0aebc;
+}
+.cake-sub {
+  width: 72px; height: 72px; border: none; border-radius: 50%; background: #eee;
+  font-size: 30px; cursor: pointer; box-shadow: 0 3px 0 #ccc; align-self: center;
+}
+.cake-ok {
+  min-width: 130px; height: 64px; border: none; border-radius: 999px; background: #9ad89a;
+  font-family: inherit; font-size: 20px; font-weight: bold; color: #fff;
+  cursor: pointer; box-shadow: 0 4px 0 #78b078;
+}
+
+/* ごほうび */
+.reward-body { text-align: center; padding-top: 12vh; }
+.reward-sticker { font-size: 110px; animation: pop .6s; }
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.big-btn {
+  margin-top: 24px; padding: 18px 34px; border: none; border-radius: 999px;
+  background: #7a9ae8; color: #fff; font-family: inherit; font-size: 19px; font-weight: bold;
+  cursor: pointer; box-shadow: 0 4px 0 #5a7ac8;
+}
+
+/* シールずかん */
+.sticker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.sticker-cell {
+  aspect-ratio: 1; border-radius: 16px; background: #fff; font-size: 40px;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(0,0,0,.08);
+}
+.sticker-cell.empty { opacity: .25; }
+
+/* 紙吹雪 */
+#confetti-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+.confetti { position: absolute; top: -20px; font-size: 22px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+/* あそびかた */
+.howto-btn {
+  display: block; margin: 0 auto 16px; padding: 12px 26px; border: none; border-radius: 999px;
+  background: #fff; color: #7a5aa0; font-family: inherit; font-size: 16px; font-weight: bold;
+  cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.1);
+}
+.howto-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.howto-list li {
+  display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 16px;
+  padding: 12px 14px; font-size: 17px; font-weight: bold; line-height: 1.5; box-shadow: 0 2px 0 rgba(0,0,0,.08);
+}
+.howto-ico { flex: 0 0 44px; font-size: 32px; text-align: center; }
+.howto-actions { text-align: center; }
+.voice-btn { margin-top: 22px; margin-bottom: 8px; }
+.voice-name { display: block; font-size: 12px; font-weight: normal; color: #9a8ab0; }
+.voice-note { margin: 0; font-size: 12px; line-height: 1.6; color: #8a7a9a; word-break: normal; }
+
+/* うごくゲーム共通: あそぶ わく。中の絵は --u（わくの横幅の100分の1）を単位に大きさを決める */
+.play-field {
+  position: relative; width: min(100%, 440px); border-radius: 18px; overflow: hidden;
+  touch-action: none; /* わくの中を なぞっても画面がスクロールしない */
+  box-shadow: 0 3px 0 rgba(0,0,0,.12);
+}
+/* spriteの位置はJSがtransformで決める。アニメーションでtransformを使うと位置が飛ぶので、明るさと透明度だけで表す */
+.sprite { position: absolute; left: 0; top: 0; line-height: 1; pointer-events: none; will-change: transform; }
+.sprite.hit, .ft-shield.hit { animation: sp-hit .25s; }
+.sprite.pop { animation: sp-pop .4s forwards; }
+@keyframes sp-hit { 50% { filter: brightness(2.2); opacity: .55; } }
+@keyframes sp-pop { to { opacity: 0; filter: blur(3px); } }
+
+/* まほうの シューティング */
+.shoot-field { height: min(60vh, 520px); background: linear-gradient(#2b2a5c, #5a4a9a 70%, #8a6ac0); }
+.shoot-player { font-size: calc(var(--u, 3.5px) * 13); }
+.shoot-bullet { font-size: calc(var(--u, 3.5px) * 6); }
+.shoot-enemy { font-size: calc(var(--u, 3.5px) * 12); }
+.shoot-enemy.big { font-size: calc(var(--u, 3.5px) * 16); }
+.shoot-enemy.boss { font-size: calc(var(--u, 3.5px) * 24); }
+
+/* すごろく */
+.sg-board { display: grid; gap: 6px; width: min(100%, 440px); }
+.sg-cell {
+  aspect-ratio: 1; border-radius: 12px; background: #fff; position: relative;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.1);
+}
+.sg-mark { position: absolute; top: 2px; left: 6px; font-size: 14px; font-weight: bold; color: #b0a4c0; }
+.sg-cell:not(.sg-normal) .sg-mark { font-size: 19px; left: 4px; }
+.sg-start { background: #e0f4e6; }
+.sg-goal  { background: #ffe9a8; }
+.sg-plus  { background: #e6e0ff; }
+.sg-again { background: #fff3d6; }
+.sg-back  { background: #ffe0d0; }
+.sg-rest  { background: #e0ecff; }
+.sg-slot { display: flex; font-size: 28px; line-height: 1; }
+.sg-piece { display: inline-block; }
+.sg-piece.hop { animation: hop .3s; }
+@keyframes hop { 40% { transform: translateY(-14px); } }
+.sg-dice {
+  width: 92px; height: 92px; border: none; border-radius: 20px; background: #fff; cursor: pointer;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 5px; padding: 14px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.18);
+}
+.sg-dice.idle { display: flex; align-items: center; justify-content: center; padding: 0; font-size: 50px; }
+.sg-dice:not(:disabled) { animation: glow 1s infinite; }
+.sg-dice:disabled { opacity: .8; }
+.pip { border-radius: 50%; }
+.pip.on { background: #e5647a; }
+
+/* つみき おとし */
+.drop-board {
+  display: grid; gap: 3px; height: min(48vh, 420px); padding: 6px; background: #fff;
+  border-radius: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.12); touch-action: none;
+}
+.drop-cell { border-radius: 6px; background: #f1ecf7; }
+.drop-cell.filled { box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+.drop-cell.flash { animation: dflash .22s 2; }
+@keyframes dflash { 50% { filter: brightness(1.5); transform: scale(1.1); } }
+.drop-pad { display: flex; gap: 12px; justify-content: center; }
+.drop-btn {
+  width: 72px; height: 72px; border: none; border-radius: 50%; background: #fff; color: #7a5aa0;
+  font-size: 28px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.15);
+}
+.drop-btn:active, .ft-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+
+/* まほう バトル */
+.fight-field { height: min(38vh, 300px); background: linear-gradient(#cfe8ff, #e9f7e2 70%, #bfe3b0); }
+.ft-hp-row {
+  position: absolute; top: 8px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.ft-hearts { font-size: 17px; white-space: nowrap; }
+.ft-bar { flex: 0 0 42%; height: 16px; background: #fff; border-radius: 999px; overflow: hidden; box-shadow: inset 0 0 0 2px #9a8ab0; }
+.ft-bar-in { height: 100%; background: #7fd08a; transition: width .25s; }
+.ft-char { position: absolute; bottom: 14%; font-size: 64px; line-height: 1; }
+.ft-player { left: 9%; }
+.ft-enemy { right: 9%; transition: transform .2s; }
+.ft-enemy.windup { transform: scale(1.3); filter: drop-shadow(0 0 10px #ff6a6a); }
+.ft-char.shake { animation: shake .25s; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.ft-shield { position: absolute; bottom: 17%; font-size: 42px; line-height: 1; }
+.ft-shield-p { left: 28%; }
+.ft-shield-e { right: 28%; }
+.ft-warn { position: absolute; right: 13%; bottom: 52%; font-size: 40px; line-height: 1; animation: blink .4s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.ft-shot { position: absolute; bottom: 24%; font-size: 34px; line-height: 1; transform: translateX(-50%); transition: left linear; }
+.ft-pad { display: flex; gap: 10px; justify-content: center; width: min(100%, 440px); }
+.ft-btn {
+  flex: 1; min-height: 96px; border: none; border-radius: 20px; cursor: pointer;
+  font-family: inherit; font-size: 16px; font-weight: bold; color: #5a4a6a;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.15);
+}
+.ft-ico { font-size: 34px; line-height: 1.15; }
+.ft-guard { background: #dbe9ff; }
+.ft-guard.on { outline: 4px solid #5a8ae0; }
+.ft-atk { background: #fff1b8; }
+.ft-atk.dim { opacity: .45; }
+.ft-sp { background: #eee; color: #5a4a6a; }
+.ft-sp:disabled { opacity: .65; }
+.ft-sp.ready { background: linear-gradient(135deg, #ffd6e0, #e6e0ff, #d6f5e0); animation: glow 1s infinite; }
+.ft-gauge { font-size: 12px; letter-spacing: 2px; }
+
+@media (min-width: 480px) { .mem-card { width: 100px; height: 122px; } }
+
+/* キーボードで選んでいるボタンを見えるように（マウス・指で押したときは出ない） */
+button:focus-visible { outline: 4px solid #5a8ae0; outline-offset: 3px; }
+.key-hint { text-align: center; margin: 12px 0 0; font-size: 15px; font-weight: bold; color: #8a7a9a; }
+
+/* マウスのある端末: 乗せると少し明るくする */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover { filter: brightness(1.05); }
+}
+
+/* PCの大きな画面: 横長を活かして大きく並べる。高さの低いノートPCでも1画面に収まるよう、大きさは vh で決める */
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  .screen { max-width: 1000px; padding: 18px 20px 14px; }
+  .screen > .back-btn { position: absolute; top: 18px; left: 20px; margin: 0; z-index: 1; }
+  .app-title { font-size: 34px; margin: 8px 0 24px; }
+  .room-title { font-size: 28px; margin: 6px 0 22px; padding: 0 130px; }
+  .prompt { font-size: 24px; margin: 0 0 4px; }
+
+  .rooms { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .room-btn { min-height: clamp(160px, 29vh, 270px); font-size: 19px; }
+  .room-btn .room-icon { font-size: clamp(56px, 10vh, 92px); }
+  .sticker-btn { max-width: 480px; margin: 22px auto 0; }
+  .levels { max-width: 640px; margin: 0 auto; }
+  .howto-list { grid-template-columns: 1fr 1fr; }
+  .howto-actions .big-btn { margin-top: 16px; padding: 14px 34px; }
+  .voice-btn { margin-top: 14px; }
+  .voice-note { max-width: 720px; margin: 0 auto; }
+  .sticker-grid { grid-template-columns: repeat(6, 1fr); }
+
+  .mem-grid { gap: 16px; }
+  .mem-card { width: clamp(110px, 24vh, 210px); height: clamp(134px, 29vh, 256px); font-size: clamp(56px, 13vh, 116px); }
+  .choice-row { gap: 16px; }
+  .choice-btn { width: clamp(96px, 17vh, 160px); height: clamp(96px, 17vh, 160px); font-size: clamp(48px, 9vh, 88px); }
+  .choice-btn svg { width: 62%; height: 62%; vertical-align: middle; }
+  .target-box { width: clamp(120px, 24vh, 220px); height: clamp(120px, 24vh, 220px); font-size: clamp(64px, 14vh, 130px); }
+  .sort-rooms { flex-wrap: nowrap; }
+  .sort-room { width: 220px; min-height: clamp(110px, 20vh, 180px); font-size: 18px; }
+  .cake-plate { font-size: clamp(100px, 24vh, 220px); line-height: 1.15; }
+  .cake-topping { font-size: 42px; min-height: 56px; }
+
+  .shoot-field { width: min(100%, 74vh); height: 70vh; }
+
+  /* すごろく: さいころを盤の右に置く */
+  #game-root[data-game="sugoroku"] { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 12px 36px; }
+  #game-root[data-game="sugoroku"] .prompt { grid-column: 1 / -1; }
+  .sg-board { width: min(740px, calc((100vh - 190px) * 1.2)); }
+  .sg-mark { font-size: 16px; }
+  .sg-cell:not(.sg-normal) .sg-mark { font-size: 24px; }
+  .sg-cell { min-width: 0; } /* こまが2つ入っても、マスの幅を押し広げない */
+  .sg-slot { font-size: clamp(24px, 4.4vh, 40px); }
+  .sg-dice { width: 130px; height: 130px; border-radius: 26px; padding: 20px; gap: 8px; }
+  .sg-dice.idle { font-size: 74px; }
+
+  .drop-board { height: clamp(300px, 62vh, 640px); }
+
+  .fight-field { width: min(100%, 720px); height: clamp(240px, 50vh, 480px); }
+  .ft-pad { width: min(100%, 720px); }
+  .ft-hearts { font-size: 24px; }
+  .ft-char { font-size: clamp(80px, 17vh, 150px); }
+  .ft-shield { font-size: clamp(54px, 10vh, 90px); }
+  .ft-warn { font-size: clamp(48px, 9vh, 80px); }
+  .ft-shot { font-size: clamp(42px, 8vh, 70px); }
+  .ft-btn { font-size: 18px; }
+}

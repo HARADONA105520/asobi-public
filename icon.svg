@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- おしろの あそびば アイコン: パステル紫のお城＋星（48pxでも読めるチャンキー造形） -->
+  <rect width="100" height="100" rx="20" fill="#e8f0fe"/>
+  <!-- じめん -->
+  <rect x="12" y="86" width="76" height="5" rx="2.5" fill="#a5d6a7"/>
+  <!-- 中央の壁 -->
+  <rect x="28" y="62" width="44" height="26" fill="#c9b8ea"/>
+  <!-- 壁の凸凹（胸壁） -->
+  <rect x="31" y="57" width="8" height="8" rx="1.5" fill="#c9b8ea"/>
+  <rect x="46" y="57" width="8" height="8" rx="1.5" fill="#c9b8ea"/>
+  <rect x="61" y="57" width="8" height="8" rx="1.5" fill="#c9b8ea"/>
+  <!-- 左右のとう -->
+  <rect x="12" y="46" width="18" height="42" rx="2" fill="#b39ddb"/>
+  <rect x="70" y="46" width="18" height="42" rx="2" fill="#b39ddb"/>
+  <polygon points="10,48 30,48 21,32" fill="#7fb2f0"/>
+  <polygon points="70,48 90,48 79,32" fill="#7fb2f0"/>
+  <!-- まんなかのとう -->
+  <rect x="40" y="34" width="20" height="54" rx="2" fill="#b39ddb"/>
+  <polygon points="36,36 64,36 50,20" fill="#7fb2f0"/>
+  <!-- はた -->
+  <rect x="49" y="8" width="2.5" height="13" rx="1" fill="#9575cd"/>
+  <polygon points="51.5,9 66,13 51.5,17" fill="#f48fb1"/>
+  <!-- まど -->
+  <rect x="18" y="56" width="6" height="10" rx="3" fill="#fff"/>
+  <rect x="76" y="56" width="6" height="10" rx="3" fill="#fff"/>
+  <rect x="47" y="44" width="6" height="10" rx="3" fill="#fff"/>
+  <!-- ドア -->
+  <path d="M43 88 v-11 a7 7 0 0 1 14 0 v11 z" fill="#6f5aa8"/>
+  <!-- おほしさま -->
+  <polygon points="24,13 26,19.5 32.5,19.6 27.4,23.5 29.3,30 24,26.1 18.7,30 20.6,23.5 15.5,19.6 22,19.5" fill="#ffd54f"/>
+</svg>
